@@ -8,10 +8,25 @@ version = "0.1.0"
 description = "Shared CDK construct and health-contract testing helpers for the Specter099 web-app observability standard"
 requires-python = ">=3.11"
 dependencies = [
-    "aws-cdk-lib>=2.170.0",
-    "constructs>=10.0.0",
     "jsonschema>=4.0.0",
     "requests>=2.31.0",
+]
+
+# aws-cdk-lib/constructs are deliberately NOT hard dependencies: consumers
+# that only need specter_observability.testing (e.g. the observability-
+# aggregator Lambda, which validates polled /health and /ready payloads
+# against HEALTH_SCHEMA/READY_SCHEMA) would otherwise have the ~55MB
+# aws-cdk-lib wheel pulled in and bundled -- pushing a Lambda deployment
+# package straight past the 250MB unzipped limit for no runtime benefit
+# (found deploying observability-aggregator to a sandbox account: it
+# failed with exactly that AWS-side error). Every real consumer of
+# ObservabilityConstruct is itself a CDK-Python app and already declares
+# aws-cdk-lib directly in its own requirements.txt per repo convention,
+# so this costs those consumers nothing.
+[project.optional-dependencies]
+cdk = [
+    "aws-cdk-lib>=2.170.0",
+    "constructs>=10.0.0",
 ]
 
 [tool.setuptools.packages.find]
